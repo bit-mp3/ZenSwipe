@@ -10,5 +10,9 @@ del "%LOCALAPPDATA%\ZenSwipe\target.txt"
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v ZenSwipePad /f
 del "%LOCALAPPDATA%\ZenSwipe\ZenSwipePad.exe"
 del "%LOCALAPPDATA%\ZenSwipe\digits.txt"
+del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\ZenSwipe.lnk"
+if /i "%~dp0"=="%LOCALAPPDATA%\ZenSwipe\" (del "%~f0" & exit /b)
+if exist "%LOCALAPPDATA%\ZenSwipe\Remove.cmd" del "%LOCALAPPDATA%\ZenSwipe\Remove.cmd"
 rmdir "%LOCALAPPDATA%\ZenSwipe"
+
 

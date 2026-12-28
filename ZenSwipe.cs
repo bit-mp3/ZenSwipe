@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -20,13 +20,10 @@ class ZenSwipe {
     }
 
     static void Configure() {
-        using (var picker = new OpenFileDialog {
-            Title = "ZenSwipe - Select a trusted desktop app",
-            Filter = "Windows applications (*.exe)|*.exe"
-        }) {
+        using (var picker = new AppPicker("Свайп  /  Приложение")) {
             if (picker.ShowDialog() != DialogResult.OK) return;
             if (!Valid(picker.FileName)) throw new Exception("Choose a different local .exe.");
-            var mode = MessageBox.Show("Close the window on the second swipe?\n\nYes: same as clicking X. The app may quit.\nNo: minimize instead (recommended).",
+            var mode = MessageBox.Show("Закрывать окно повторным свайпом?\n\nДа — как кнопка ×. Приложение может завершиться.\nНет — свернуть окно.",
                 "ZenSwipe", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             if (mode == DialogResult.Cancel) return;
             File.WriteAllLines(Config, new[] {picker.FileName, mode == DialogResult.Yes ? "close" : "minimize"});
@@ -66,3 +63,5 @@ class ZenSwipe {
         } catch (Exception e) { MessageBox.Show(e.Message, "ZenSwipe"); }
     }
 }
+
+

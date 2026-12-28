@@ -1,0 +1,25 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+<title>ZenSwipe — NumPad shortcuts for Windows</title>
+<defs>
+<linearGradient id="key" x2="0" y2="1"><stop stop-color="#3b3b3b"/><stop offset="1" stop-color="#282828"/></linearGradient>
+<linearGradient id="bg"><stop stop-color="#171717"/><stop offset="1" stop-color="#222"/></linearGradient>
+</defs>
+<rect width="1200" height="300" rx="22" fill="url(#bg)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<g transform="translate(76 101)">
+<rect width="92" height="92" rx="15" stroke="#424242" fill="#101010"/>
+<path d="M23 23H69L23 69H69" stroke="#eeede9" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="24" cy="46" r="5" fill="#eee"/></g>
+<text x="196" y="175" font-weight="600" font-size="83" letter-spacing="-4" fill="#eeede9">ZenSwipe</text>
+<g transform="translate(794 -21) rotate(12 150 150)">
+<g transform="translate(0 0)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">7</text></g>
+<g transform="translate(105 0)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">8</text></g>
+<g transform="translate(210 0)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">9</text></g>
+<g transform="translate(0 92)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">4</text></g>
+<g transform="translate(105 92)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">5</text></g>
+<g transform="translate(210 92)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">6</text></g>
+<g transform="translate(0 184)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="#e9e8e3" stroke="#fff"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#191919">1</text></g>
+<g transform="translate(105 184)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">2</text></g>
+<g transform="translate(210 184)"><rect y="6" width="95" height="80" rx="13" fill="#111"/><rect width="95" height="80" rx="13" fill="url(#key)" stroke="#555"/><text x="47" y="51" text-anchor="middle" font-size="30" fill="#eee">3</text></g>
+<rect y="276" width="305" height="80" rx="13" fill="url(#key)" stroke="#555"/>
+<text x="152" y="325" font-size="30" text-anchor="middle" fill="#eee">0</text></g></g></svg>

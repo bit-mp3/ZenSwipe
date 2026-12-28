@@ -1,41 +1,45 @@
-# ZenSwipe
+﻿![ZenSwipe](docs/banner.svg)
 
-[Скачать ZIP / Download ZIP](https://github.com/bit-mp3/ZenSwipe/archive/refs/heads/main.zip)
+**Русский**　·　[English](docs/README.en.md)　·　[简体中文](docs/README.zh-CN.md)
 
-Windows 11 x64 · ASUS NumberPad · обычные цифровые клавиатуры
+### Запускайте приложения удержанием цифр. Короткое нажатие по-прежнему вводит цифру.
 
-**NumPad 0–9** — короткое нажатие вводит цифру, удержание от 0,6 с запускает назначенное приложение один раз. **Свайп** от значка калькулятора на совместимом ASUS NumberPad открывает или прячет ещё одно приложение. Эти функции работают независимо.
+**[↓ Скачать установщик для Windows 11 x64](https://github.com/bit-mp3/ZenSwipe/raw/refs/heads/main/ZenSwipeSetup.exe)**　·　[Исходники (.zip)](https://github.com/bit-mp3/ZenSwipe/archive/refs/heads/main.zip)
 
-## Установка
+![ZenSwipe NumPad](docs/panel.png)
 
-1. Распакуйте ZIP. Если обновляете программу, сначала выберите «Выход» в меню значка ZenSwipe в трее.
-2. Запустите **Install.cmd** без прав администратора. Скрипт собирает программы локально с помощью компилятора .NET Framework 4.x.
-3. В окне **ZenSwipe / NumPad** нажмите кнопку рядом с цифрой и выберите доверенный локальный файл EXE. Для отмены нажмите «Сброс». Изменения сохраняются сразу. Открыть окно повторно можно через **NumPad.cmd**.
-4. Для свайпа выберите EXE в отдельном диалоге. «Нет» сворачивает окно, «Да» нажимает × и может завершить приложение. Для Telegram включите сворачивание в трей при закрытии. В параметрах Windows назначьте ZenSwipe для **CALCULATOR**. Сменить программу можно через **Configure.cmd**. Если нужны только цифры, отмените выбор приложения для свайпа.
+## Установка и настройка
 
-## Как пользоваться
+1. Запустите **ZenSwipeSetup.exe** и нажмите **Установить и открыть**. Права администратора не нужны. В меню «Пуск» появится ZenSwipe.
+2. Выберите цифру и нажмите **Выбрать**. Найдите программу по названию или через **Обзор**. Иконка появится на клавише, настройки сохранятся сразу.
+3. Включите NumPad. Удерживайте назначенную цифру **0,6 секунды** для запуска. Короткое касание вводит цифру при отпускании. **Пауза** временно возвращает обычный ввод.
 
-- Включите цифровую панель. Короткое нажатие назначенной цифры без модификаторов вводит её при отпускании. Удержание открывает приложение без ввода цифры. Если за время нажатия сменилось активное окно, цифра пропускается. Верхний ряд и свободные цифры работают как обычно. Внешний NumPad тоже затрагивается.
-- Для ввода чисел выберите **Пауза** в меню значка ZenSwipe в трее. Закрытие окна настроек оставляет обработчик в трее при наличии назначений. **Выход** освобождает клавиши до следующего запуска.
-- Автозапуск по умолчанию включается при первом назначении. Галочка внизу окна отключает его. При сбросе всех цифр запись автозапуска удаляется.
-- «Клавиша занята» означает, что Windows не разрешила назначение. Освободите сочетание в другой программе и повторите выбор. Игры с прямым вводом и программы с правами администратора могут обрабатывать ввод иначе.
-- Каждое отдельное удержание запускает EXE один раз. Если приложение допускает несколько окон, оно может открыть ещё одно.
+**Свайп ASUS NumberPad** · Нажмите **Изменить**, выберите приложение и действие при повторном свайпе. Откройте **Параметры** и назначьте ZenSwipe для ссылок **CALCULATOR**. Проведите от значка в верхнем левом углу тачпада.
 
-## Windows setup
+<details>
+<summary>Совместимость и ограничения</summary>
 
-Extract the ZIP and run **Install.cmd** as a normal user. The installer uses the .NET Framework 4.x compiler. Quit the tray app before updating.
+Интерфейс на русском. Поддерживаются локальные EXE. Поиск охватывает открытые окна, ярлыки меню «Пуск» и зарегистрированные приложения. Часть программ Microsoft Store может отсутствовать.
 
-| File | Action |
-| --- | --- |
-| NumPad.cmd | Pick a local EXE for each NumPad digit. «Сброс» clears one binding. |
-| Configure.cmd | Choose the swipe target and close or minimize behavior. |
-| Remove.cmd | Remove the installed programs and per-user configuration. |
+Назначения действуют на всех цифровых клавиатурах. Игры с прямым вводом и окна с повышенными правами могут обрабатывать нажатия иначе. При смене окна до отпускания клавиши цифра пропускается. Автозапуск можно отключить внизу панели.
 
-The digit settings window is in Russian. Right-click the tray icon for pause («Пауза»), resume («Включить привязки») or exit («Выход»). The checkbox controls startup at sign-in. The helper registers assigned digits with RegisterHotKey and MOD_NOREPEAT. Tap a bound digit to send it on release or hold for 600 ms to launch once. Bindings apply across numeric keypads. Replayed taps may not work in elevated or raw-input apps. The number row is unaffected. No keyboard hook is used.
+Свайп работает с драйверами, которые открывают ссылки `calculator:`. Все такие ссылки в профиле будут запускать выбранное приложение. Выбирайте доверенные программы. Режим закрытия может завершить приложение.
 
-The optional swipe handler runs on demand. Select ZenSwipe for CALCULATOR under Windows Default apps. This routes **all calculator: links** to your chosen program, ignoring link contents. Only choose trusted programs that are safe to open from other apps. Calculator remains available from Start. Drivers that launch Calculator directly are unsupported. Multi-window apps, elevated apps and launchers may behave differently. Close mode may exit an app.
+</details>
 
-## Удаление / Uninstall
+<details>
+<summary>Обновление, удаление и сборка</summary>
 
-Верните «Калькулятор» для CALCULATOR, выберите «Выход» в трее и запустите **Remove.cmd**. Restore Calculator for CALCULATOR, exit the tray helper, then run **Remove.cmd**.
+Перед обновлением выберите **Выход** в трее. Запустите установщик повторно. Назначения сохранятся.
 
+Для удаления верните «Калькулятор» для CALCULATOR, выйдите из ZenSwipe и запустите `%LOCALAPPDATA%\ZenSwipe\Remove.cmd`. Локальные назначения будут удалены.
+
+Сборка из исходников — **Build.cmd**, компилятор .NET Framework 4.x. Установщик без цифровой подписи.
+
+SHA-256 · ZenSwipeSetup.exe
+
+```
+e4a6999919844e5ceb4c3c1806229dc9bb5cbf1f885856c8ddf34a47f11279e2
+```
+
+</details>
