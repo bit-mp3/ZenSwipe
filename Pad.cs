@@ -30,6 +30,8 @@ class Pad : Form {
     }
     static bool Bind(IntPtr h,int i) { return RegisterHotKey(h,100+i,0x4000,(uint)(96+i)); }
     void RefreshKeys() {
+        check.Stop();
+        Array.Clear(down,0,10);
         for(int i=0;i<10;i++){
             if(bound[i]) UnregisterHotKey(Handle,100+i);
             bound[i]=false;
@@ -64,15 +66,48 @@ class Pad : Form {
             targets[i]=dlg.FileName; Save();
         }
     }
+    const int HoldMs=600;
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code,uint type);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk,byte scan,uint flags,UIntPtr extra);
+    readonly System.Windows.Forms.Timer check=new System.Windows.Forms.Timer{Interval=15};
+    readonly bool[] down=new bool[10], fired=new bool[10];
+    readonly int[] since=new int[10];
+    readonly IntPtr[] focus=new IntPtr[10];
+
+    void Tap(int i){
+        // Avoid recursively catching our own digit. Never type into a different window.
+        if(focus[i]!=GetForegroundWindow() || !UnregisterHotKey(Handle,100+i))return;
+        byte vk=(byte)(96+i), scan=(byte)MapVirtualKey(vk,0);
+        try{
+            keybd_event(vk,scan,0,UIntPtr.Zero);
+            keybd_event(vk,scan,2,UIntPtr.Zero);
+        }finally{bound[i]=Bind(Handle,i);}
+    }
+    void CheckKey(int i){
+        if(!down[i])return;
+        if(GetAsyncKeyState(96+i)>=0){
+            down[i]=false;
+            if(!fired[i])Tap(i);
+        }else if(!fired[i] && unchecked(Environment.TickCount-since[i])>=HoldMs){
+            fired[i]=true;
+            string path=targets[i];
+            try{
+                if(!Valid(path)){RefreshKeys();Reveal();return;}
+                Process.Start(new ProcessStartInfo(path){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(path)});
+            }catch(Exception ex){MessageBox.Show(ex.Message,"ZenSwipe");}
+        }
+    }
     protected override void WndProc(ref Message m){
         if(m.Msg==0x312){
             int i=m.WParam.ToInt32()-100;
             if(i>=0 && i<10 && bound[i] && ((m.LParam.ToInt64()>>16)&65535)==96+i){
-                string path=targets[i];
-                try{
-                    if(!Valid(path)){RefreshKeys();Reveal();return;}
-                    Process.Start(new ProcessStartInfo(path){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(path)});
-                }catch(Exception ex){MessageBox.Show(ex.Message,"ZenSwipe");}
+                down[i]=true; fired[i]=false;
+                since[i]=Environment.TickCount;
+                focus[i]=GetForegroundWindow();
+                CheckKey(i);
+                if(down[i])check.Start();
             }
             return;
         }
@@ -80,6 +115,10 @@ class Pad : Form {
     }
     void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();}
     Pad(){
+        check.Tick+=(s,e)=>{
+            for(int i=0;i<10;i++)CheckKey(i);
+            if(!down.Any(x=>x))check.Stop();
+        };
         Text="ZenSwipe   /   NumPad";
         Font=new Font("Segoe UI",10);
         AutoScaleMode=AutoScaleMode.Dpi;
@@ -110,7 +149,7 @@ class Pad : Form {
         menu.Items.Add("Выход",null,(s,e)=>{quitting=true;Close();});
         tray.ContextMenuStrip=menu;
         FormClosing+=(s,e)=>{if(!quitting && Any && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
-        FormClosed+=(s,e)=>{tray.Dispose();Application.ExitThread();};
+        FormClosed+=(s,e)=>{check.Dispose();tray.Dispose();Application.ExitThread();};
         RefreshKeys();
     }
     [STAThread] static int Main(string[] args){
@@ -138,3 +177,4 @@ class Pad : Form {
         return 0;
     }
 }
+
