@@ -18,7 +18,7 @@ class Pad : Form {
     readonly Button[] buttons = new Button[10];
     readonly string[] targets = new string[10];
     readonly bool[] bound = new bool[10];
-    readonly ToolStripMenuItem pause = new ToolStripMenuItem("Пауза");
+    readonly ToolStripMenuItem pause = new ToolStripMenuItem(L.T("Пауза"));
     readonly CheckBox auto = new CheckBox();
     bool quitting, paused;
     bool Any { get { return targets.Any(x=>!String.IsNullOrEmpty(x)); } }
@@ -36,20 +36,20 @@ class Pad : Form {
             if(bound[i]) UnregisterHotKey(Handle,100+i);
             bound[i]=false;
             string path=targets[i];
-            string label="Свободно";
+            string label=L.T("Свободно");
             if(!String.IsNullOrEmpty(path)){
                 label=Path.GetFileNameWithoutExtension(path);
-                if(!Valid(path)) label+=" — файл не найден";
-                else if(paused) label+=" — пауза";
-                else if(!(bound[i]=Bind(Handle,i))) label+=" — клавиша занята";
+                if(!Valid(path)) label+=L.T(" — файл не найден");
+                else if(paused) label+=L.T(" — пауза");
+                else if(!(bound[i]=Bind(Handle,i))) label+=L.T(" — клавиша занята");
             }
             ((Tile)buttons[i]).SetApp(Valid(path)?path:null);
             buttons[i].Text=label.Split(new[]{" — "},StringSplitOptions.None)[0];
             status[i]=label.Contains(" — ")?label.Substring(label.LastIndexOf(" — ")+3):"";
         }
         Display();tray.Visible=Any;
-        tray.Text=paused?"ZenSwipe • Пауза":"ZenSwipe • NumPad";
-        pause.Text=paused?"Включить привязки":"Пауза";
+        tray.Text=paused?L.T("ZenSwipe • Пауза"):"ZenSwipe • NumPad";
+        pause.Text=paused?L.T("Включить привязки"):L.T("Пауза");
     }
     void Save(){
         try {
@@ -62,9 +62,9 @@ class Pad : Form {
         RefreshKeys();
     }
     void Pick(int i){
-        using(var dlg=new AppPicker("NumPad "+i+"  /  Приложение")){
+        using(var dlg=new AppPicker("NumPad "+i+L.T("  /  Приложение"))){
             if(dlg.ShowDialog(this)!=DialogResult.OK)return;
-            if(!Valid(dlg.FileName)){MessageBox.Show("Выберите другое локальное приложение.");return;}
+            if(!Valid(dlg.FileName)){MessageBox.Show(L.T("Выберите другое локальное приложение."));return;}
             targets[i]=dlg.FileName; Save();
         }
     }
@@ -126,12 +126,12 @@ class Pad : Form {
             ((Tile)buttons[i]).Active=i==selected;buttons[i].Invalidate();
             buttons[i].AccessibleName="NumPad "+i+" "+buttons[i].Text;
         }
-        title.Text="NumPad "+selected+"   ·   удержание 0,6 с";
-        appLabel.Text=String.IsNullOrEmpty(targets[selected])?"Не назначено":buttons[selected].Text;
-        digitNote.Text=String.IsNullOrEmpty(status[selected])?"Короткое нажатие вводит цифру":status[selected];
-        pauseButton.Text=paused?"Возобновить":"Пауза";
+        title.Text="NumPad "+selected+L.T("   ·   удержание 0,6 с");
+        appLabel.Text=String.IsNullOrEmpty(targets[selected])?L.T("Не назначено"):buttons[selected].Text;
+        digitNote.Text=String.IsNullOrEmpty(status[selected])?L.T("Короткое нажатие вводит цифру"):status[selected];
+        pauseButton.Text=paused?L.T("Возобновить"):L.T("Пауза");
         var file=Path.Combine(Application.StartupPath,"target.txt");
-        swipeLabel.Text=File.Exists(file)?Path.GetFileNameWithoutExtension(File.ReadLines(file).FirstOrDefault()??""):"Не настроен";
+        swipeLabel.Text=File.Exists(file)?Path.GetFileNameWithoutExtension(File.ReadLines(file).FirstOrDefault()??""):L.T("Не настроен");
     }
     class Block:Panel {
         public Block(){BackColor=Theme.Card;DoubleBuffered=true;}
@@ -158,7 +158,7 @@ class Pad : Form {
         var logo=new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom};
         logo.SetBounds(32,27,38,38);Controls.Add(logo);
         Theme.Label(this,"ZenSwipe",78,23,244,44,17,true);
-        pauseButton=Theme.Button(this,"Пауза",626,26,134,40,(s,e)=>pause.PerformClick());
+        pauseButton=Theme.Button(this,L.T("Пауза"),626,26,134,40,(s,e)=>pause.PerformClick());
         int[] order={7,8,9,4,5,6,1,2,3,0};
         for(int j=0;j<10;j++){
             int i=order[j];
@@ -166,20 +166,20 @@ class Pad : Form {
             b.Digit=i.ToString();buttons[i]=b;
             b.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Delete){targets[i]="";Save();}};
         }
-        var digit=Card(92,"","Короткое нажатие вводит цифру",out appLabel);
+        var digit=Card(92,"",L.T("Короткое нажатие вводит цифру"),out appLabel);
         title=(Label)digit.Controls[0];digitNote=(Label)digit.Controls[2];
-        Theme.Button(digit,"Выбрать",20,126,146,42,(s,e)=>Pick(selected)).Active=true;
-        Theme.Button(digit,"Сбросить",178,126,146,42,(s,e)=>{targets[selected]="";Save();});
-        var swipe=Card(292,"Свайп из верхнего левого угла","Повторный свайп скрывает окно",out swipeLabel);
-        Theme.Button(swipe,"Изменить",20,126,146,42,(s,e)=>{
+        Theme.Button(digit,L.T("Выбрать"),20,126,146,42,(s,e)=>Pick(selected)).Active=true;
+        Theme.Button(digit,L.T("Сбросить"),178,126,146,42,(s,e)=>{targets[selected]="";Save();});
+        var swipe=Card(292,L.T("Свайп из верхнего левого угла"),L.T("Повторный свайп скрывает окно"),out swipeLabel);
+        Theme.Button(swipe,L.T("Изменить"),20,126,146,42,(s,e)=>{
             var proc=Process.Start(Path.Combine(Application.StartupPath,"ZenSwipe.exe"),"/configure");
             proc.SynchronizingObject=this;proc.Exited+=(a,b)=>Display();proc.EnableRaisingEvents=true;
         });
-        Theme.Button(swipe,"Параметры",178,126,146,42,(s,e)=>{
+        Theme.Button(swipe,L.T("Параметры"),178,126,146,42,(s,e)=>{
             string name=Registry.GetValue(@"HKEY_CURRENT_USER\Software\RegisteredApplications","ZenSwipe",null)!=null?"ZenSwipe":"ZenSwipe%20Telegram";
             Process.Start("ms-settings:defaultapps?registeredAppUser="+name);
         });
-        auto.SetBounds(34,501,726,32);auto.Text="  Запускать при входе в Windows, если назначены цифры";
+        auto.SetBounds(34,501,726,32);auto.Text=L.T("  Запускать при входе в Windows, если назначены цифры");
         auto.ForeColor=Theme.Sub;
     }
     Pad(){
@@ -197,10 +197,15 @@ class Pad : Form {
         tray.Icon=Icon;
         tray.DoubleClick+=(s,e)=>Reveal();
         var menu=new ContextMenuStrip();
-        menu.Items.Add("Настроить NumPad",null,(s,e)=>Reveal());
+        menu.Items.Add(L.T("Настроить NumPad"),null,(s,e)=>Reveal());
         pause.Click+=(s,e)=>{paused=!paused;RefreshKeys();};menu.Items.Add(pause);
-        menu.Items.Add("Выход",null,(s,e)=>{quitting=true;Close();});
+        menu.Items.Add(L.T("Выход"),null,(s,e)=>{quitting=true;Close();});
         tray.ContextMenuStrip=menu;
+        L.Selector(this,466,26,()=>{
+            menu.Items[0].Text=L.T("Настроить NumPad");
+            menu.Items[2].Text=L.T("Выход");
+            RefreshKeys();
+        });
         FormClosing+=(s,e)=>{if(!quitting && Any && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
         FormClosed+=(s,e)=>{check.Dispose();tray.Dispose();Application.ExitThread();};
         RefreshKeys();
@@ -230,10 +235,3 @@ class Pad : Form {
         return 0;
     }
 }
-
-
-
-
-
-
-

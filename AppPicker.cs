@@ -73,17 +73,17 @@ class AppPicker:Form {
         foreach(var path in apps.Keys.Where(p=>(apps[p]+" "+Path.GetFileName(p)).IndexOf(q,StringComparison.CurrentCultureIgnoreCase)>=0)
             .OrderByDescending(p=>priority.Contains(p)).ThenBy(p=>apps[p]))list.Items.Add(path);
         if(list.Items.Count>0)list.SelectedIndex=0;
-        else location.Text="Нет совпадений. Выберите файл вручную.";
+        else location.Text=L.T("Нет совпадений. Выберите файл вручную.");
         list.EndUpdate();
     }
     void Choose(string path){
-        if(!SafePath(path)){MessageBox.Show("Выберите локальный .exe приложения.");return;}
+        if(!SafePath(path)){MessageBox.Show(L.T("Выберите локальный .exe приложения."));return;}
         FileName=path;DialogResult=DialogResult.OK;
     }
     public AppPicker(string caption){
         Theme.Init(this,"ZenSwipe • "+caption,496,508);
         Theme.Label(this,caption,22,12,455,40,16,true);
-        Theme.Label(this,"Поиск по названию",24,54,450,23,9);
+        Theme.Label(this,L.T("Поиск по названию"),24,54,450,23,9);
         search.SetBounds(24,82,448,30);search.Font=new Font("Segoe UI",12); search.BackColor=Theme.Card;search.ForeColor=Theme.Ink;
         search.BorderStyle=BorderStyle.FixedSingle;Controls.Add(search);
         list.SetBounds(24,124,448,264);list.IntegralHeight=false;
@@ -100,21 +100,19 @@ class AppPicker:Form {
             e.DrawFocusRectangle();
         };
         Controls.Add(list);
-        location=Theme.Label(this,"Поиск приложений…",24,390,448,47,9);
+        location=Theme.Label(this,L.T("Поиск приложений…"),24,390,448,47,9);
         list.SelectedIndexChanged+=(s,e)=>location.Text=list.SelectedItem as string??"";
         list.DoubleClick+=(s,e)=>{if(list.SelectedItem!=null)Choose((string)list.SelectedItem);};
         search.TextChanged+=(s,e)=>Filter();
         search.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Down){list.Focus();e.SuppressKeyPress=true;}};
-        Theme.Button(this,"Обзор…",24,445,150,42,(s,e)=>{
-            using(var dlg=new OpenFileDialog{Filter="Приложения (*.exe)|*.exe"})
+        Theme.Button(this,L.T("Обзор…"),24,445,150,42,(s,e)=>{
+            using(var dlg=new OpenFileDialog{Filter=L.T("Приложения")+" (*.exe)|*.exe"})
                 if(dlg.ShowDialog(this)==DialogResult.OK)Choose(dlg.FileName);
         });
-        var ok=Theme.Button(this,"Выбрать",190,445,282,42,(s,e)=>{if(list.SelectedItem!=null)Choose((string)list.SelectedItem);});
+        var ok=Theme.Button(this,L.T("Выбрать"),190,445,282,42,(s,e)=>{if(list.SelectedItem!=null)Choose((string)list.SelectedItem);});
         ok.Active=true;AcceptButton=ok;KeyPreview=true;
         KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape)Close();};
         Shown+=(s,e)=>{search.Focus();LoadApps();};
         FormClosed+=(s,e)=>{foreach(var icon in icons.Values)if(icon!=null)icon.Dispose();};
     }
 }
-
-

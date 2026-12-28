@@ -20,11 +20,19 @@ class ZenSwipe {
     }
 
     static void Configure() {
-        using (var picker = new AppPicker("Свайп  /  Приложение")) {
+        using (var picker = new AppPicker(L.T("Свайп  /  Приложение"))) {
             if (picker.ShowDialog() != DialogResult.OK) return;
-            if (!Valid(picker.FileName)) throw new Exception("Choose a different local .exe.");
-            var mode = MessageBox.Show("Закрывать окно повторным свайпом?\n\nДа — как кнопка ×. Приложение может завершиться.\nНет — свернуть окно.",
-                "ZenSwipe", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (!Valid(picker.FileName)) throw new Exception(L.T("Выберите другой локальный EXE."));
+            DialogResult mode;
+            using(var box=new Form()){
+                Theme.Init(box,"ZenSwipe",460,176);
+                Theme.Label(box,L.T("Повторный свайп"),18,14,420,35,14,true);
+                Theme.Label(box,L.T("Закрытие окна может завершить приложение."),18,53,425,40,10);
+                Theme.Button(box,L.T("Отмена"),18,112,128,41,(s,e)=>box.DialogResult=DialogResult.Cancel);
+                Theme.Button(box,L.T("Закрыть"),166,112,128,41,(s,e)=>box.DialogResult=DialogResult.Yes);
+                Theme.Button(box,L.T("Свернуть"),314,112,128,41,(s,e)=>box.DialogResult=DialogResult.No).Active=true;
+                mode=box.ShowDialog();
+            }
             if (mode == DialogResult.Cancel) return;
             File.WriteAllLines(Config, new[] {picker.FileName, mode == DialogResult.Yes ? "close" : "minimize"});
         }
@@ -32,7 +40,7 @@ class ZenSwipe {
 
     static void Toggle() {
         var lines = File.ReadAllLines(Config);
-        if (lines.Length != 2 || !Valid(lines[0])) throw new Exception("Run Configure.cmd to choose a local application.");
+        if (lines.Length != 2 || !Valid(lines[0])) throw new Exception(L.T("Выберите приложение для свайпа в ZenSwipe."));
         string exe = lines[0];
         int session = Process.GetCurrentProcess().SessionId;
         foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe))) using (p) {
@@ -63,5 +71,3 @@ class ZenSwipe {
         } catch (Exception e) { MessageBox.Show(e.Message, "ZenSwipe"); }
     }
 }
-
-

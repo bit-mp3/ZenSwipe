@@ -20,7 +20,7 @@ class Setup:Form {
         string main=Path.Combine(Dir,"ZenSwipePad.exe"),swipe=Path.Combine(Dir,"ZenSwipe.exe");
         foreach(var p in Process.GetProcessesByName("ZenSwipePad"))
             if(p.SessionId==Process.GetCurrentProcess().SessionId && String.Equals(p.MainModule.FileName,main,StringComparison.OrdinalIgnoreCase))
-                throw new Exception("Закройте ZenSwipe через «Выход» в трее или закройте окно без назначений. Повторите установку.");
+                throw new Exception(L.T("Закройте ZenSwipe через «Выход» в трее или закройте окно без назначений. Повторите установку."));
         Extract(Dir);
         Put(@"ZenSwipe\Capabilities","ApplicationName","ZenSwipe");
         Put(@"ZenSwipe\Capabilities","ApplicationDescription","ZenSwipe • NumPad");
@@ -35,15 +35,16 @@ class Setup:Form {
         Process.Start(main);
     }
     Setup(){
-        Theme.Init(this,"Установка ZenSwipe",494,295);
-        Theme.Label(this,"Установка для Windows",26,20,430,25,9).ForeColor=Theme.Mint;
-        Theme.Label(this,"ZenSwipe",23,45,440,52,24,true);
-        Theme.Label(this,"Назначьте приложения на удержание цифр и свайп.\nТекущие настройки сохранятся.",26,104,447,58,10);
-        Theme.Label(this,"Для текущего пользователя  •  Ярлык в меню «Пуск»",26,171,455,33,9);
-        Theme.Button(this,"Отмена",26,224,126,45,(s,e)=>Close());
-        Theme.Button(this,File.Exists(Path.Combine(Dir,"ZenSwipePad.exe"))?"Обновить и открыть":"Установить и открыть",172,224,295,45,(s,e)=>{
+        Theme.Init(this,L.T("Установка ZenSwipe"),494,295);
+        Theme.Label(this,L.T("Установка для Windows"),26,20,265,25,9).ForeColor=Theme.Mint;
+        Theme.Label(this,"ZenSwipe",23,45,280,52,24,true);
+        Theme.Label(this,L.T("Назначьте приложения на удержание цифр и свайп.\nТекущие настройки сохранятся."),26,104,447,58,10);
+        Theme.Label(this,L.T("Для текущего пользователя  •  Ярлык в меню «Пуск»"),26,171,455,33,9);
+        Theme.Button(this,L.T("Отмена"),26,224,126,45,(s,e)=>Close());
+        Theme.Button(this,File.Exists(Path.Combine(Dir,"ZenSwipePad.exe"))?L.T("Обновить и открыть"):L.T("Установить и открыть"),172,224,295,45,(s,e)=>{
             try{Install();Close();}catch(Exception ex){MessageBox.Show(this,ex.Message,"ZenSwipe");}
         }).Active=true;
+        L.Selector(this,319,18,null);
     }
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
@@ -52,5 +53,3 @@ class Setup:Form {
         Application.Run(new Setup());
     }
 }
-
-
