@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Drawing;
@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using System.Threading;
 
-class Pad : Form {
+partial class Pad : Form {
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr window,int id,uint modifiers,uint key);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr window,int id);
     const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -21,7 +21,7 @@ class Pad : Form {
     readonly ToolStripMenuItem pause = new ToolStripMenuItem(L.T("Пауза"));
     readonly CheckBox auto = new CheckBox();
     bool quitting, paused;
-    bool Any { get { return targets.Any(x=>!String.IsNullOrEmpty(x)); } }
+    bool Any { get { return custom || targets.Any(x=>!String.IsNullOrEmpty(x)); } }
 
     static bool Valid(string path) {
         return !String.IsNullOrEmpty(path) && Path.IsPathRooted(path) && !path.StartsWith(@"\\")
@@ -102,6 +102,7 @@ class Pad : Form {
         }
     }
     protected override void WndProc(ref Message m){
+        if(m.Msg==255)Receive(m.LParam);
         if(m.Msg==0x312){
             int i=m.WParam.ToInt32()-100;
             if(i>=0 && i<10 && bound[i] && ((m.LParam.ToInt64()>>16)&65535)==96+i){
@@ -179,7 +180,7 @@ class Pad : Form {
             string name=Registry.GetValue(@"HKEY_CURRENT_USER\Software\RegisteredApplications","ZenSwipe",null)!=null?"ZenSwipe":"ZenSwipe%20Telegram";
             Process.Start("ms-settings:defaultapps?registeredAppUser="+name);
         });
-        auto.SetBounds(34,501,726,32);auto.Text=L.T("  Запускать при входе в Windows, если назначены цифры");
+        auto.SetBounds(34,501,726,32);auto.Text=L.T("  Запускать при входе в Windows для свайпа и назначенных цифр");
         auto.ForeColor=Theme.Sub;
     }
     Pad(){
@@ -192,6 +193,7 @@ class Pad : Form {
             var lines=File.ReadAllLines(FileName);
             Array.Copy(lines,targets,Math.Min(10,lines.Length));
         }
+        InitSwipe();
         using(var key=Registry.CurrentUser.OpenSubKey(Run)) auto.Checked=!Any || (key!=null && key.GetValue("ZenSwipePad")!=null);
         auto.CheckedChanged+=(s,e)=>Save(); Controls.Add(auto);
         tray.Icon=Icon;
@@ -207,7 +209,7 @@ class Pad : Form {
             RefreshKeys();
         });
         FormClosing+=(s,e)=>{if(!quitting && Any && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
-        FormClosed+=(s,e)=>{check.Dispose();tray.Dispose();Application.ExitThread();};
+        FormClosed+=(s,e)=>{Listen(false);check.Dispose();tray.Dispose();Application.ExitThread();};
         RefreshKeys();
     }
     [STAThread] static int Main(string[] args){

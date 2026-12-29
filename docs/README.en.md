@@ -1,4 +1,4 @@
-﻿![ZenSwipe](banner.svg)
+![ZenSwipe](banner.svg)
 
 [Русский](../README.md)　·　**English**　·　[简体中文](README.zh-CN.md)
 
@@ -16,7 +16,9 @@ Use the language menu at the top right of the panel or installer. ZenSwipe remem
 2. Select a digit, click **Choose**, then search by name or browse with **Browse**. The app icon appears on the key. Changes save immediately.
 3. With NumPad enabled, hold for **600 ms** to launch once. A tap types the digit on release. **Pause** temporarily restores normal input.
 
-**ASUS NumberPad swipe** · Click **Change** to choose an app. Choose **Close** or **Minimize** for the next swipe. Click **Settings**, assign ZenSwipe to **CALCULATOR**, and swipe from the top-left icon.
+**Swipe without NumberPad** · On the ASUS ASUF1415 touchpad, select an app with **Change**, tick the bottom checkbox and approve the administrator prompt. The touchpad restarts briefly. You can leave CALCULATOR unchanged in this mode. This disables the native calculator gesture for all users. Keep ZenSwipe running in the tray to recognize the same swipe locally. Turn the option off before uninstalling to restore the original gesture.
+
+**Standard ASUS swipe with NumberPad** · Click **Change** to choose an app. Choose **Close** or **Minimize** for the next swipe. Click **Settings**, assign ZenSwipe to **CALCULATOR**, and swipe from the top-left icon.
 
 <details>
 <summary>Compatibility and limits</summary>
@@ -25,7 +27,7 @@ The picker finds local EXEs from open windows, Start shortcuts and registered ap
 
 Bindings apply to all numeric keypads. Elevated windows and raw-input games may behave differently. A tap is dropped if focus changes before release. Disable sign-in startup with the checkbox at the bottom.
 
-Swipe support requires drivers that open `calculator:` links. All such links in your account will open the chosen app. Choose trusted apps only. Closing a window can exit the app.
+The standard swipe requires drivers that open `calculator:` links. All such links in your account will open the chosen app. Choose trusted apps only. Closing a window can exit the app.
 
 </details>
 
@@ -41,7 +43,7 @@ Build from source with **Build.cmd** and the .NET Framework 4.x compiler. The in
 SHA-256 · ZenSwipeSetup.exe
 
 ```
-a189d0448d57ce4cbcc432fc9f2e0e18772a8beb87af4e8c657f3ff3272f744e
+2e0da23bba8fb4352ac4d085f21fd3727f6a8628103f9aaf57094333419ca808
 ```
 
 </details>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using System.Globalization;
@@ -15,6 +15,9 @@ static class L {
         return ui=="ru"?0:ui=="zh"?2:1;
     }
     static readonly string[][] Lines={
+        new[]{"  Свайп без включения NumberPad (ASUS, для всех пользователей)","  Swipe without enabling NumberPad (ASUS, all users)","  滑动时不启用数字小键盘（华硕，所有用户）"},
+        new[]{"Перезагрузите Windows для применения настройки.","Restart Windows to apply the change.","请重启 Windows 以应用设置。"},
+        new[]{"Не удалось подключить тачпад.","Unable to connect to the touchpad.","无法连接触控板。"},
         new[]{"Пауза","Pause","暂停"},
         new[]{"Свободно","Unassigned","未绑定"},
         new[]{" — файл не найден"," — file missing"," — 找不到文件"},
@@ -35,7 +38,7 @@ static class L {
         new[]{"Повторный свайп скрывает окно","Swipe again to hide the window","再次滑动隐藏窗口"},
         new[]{"Изменить","Change","更改"},
         new[]{"Параметры","Settings","设置"},
-        new[]{"  Запускать при входе в Windows, если назначены цифры","  Start at sign-in when digits are assigned","  绑定数字键后，登录 Windows 时自动启动"},
+        new[]{"  Запускать при входе в Windows для свайпа и назначенных цифр","  Start at sign-in for swipe and digit shortcuts","  登录 Windows 时启动滑动和数字快捷键"},
         new[]{"Настроить NumPad","NumPad settings","数字小键盘设置"},
         new[]{"Выход","Exit","退出"},
         new[]{"Нет совпадений. Выберите файл вручную.","No matches. Browse for an app instead.","没有匹配项，请手动选择应用。"},
@@ -92,4 +95,3 @@ static class L {
         button.Disposed+=(s,e)=>menu.Dispose();
     }
 }
-
