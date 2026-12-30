@@ -1,4 +1,4 @@
-**Windows 11 x64** · [ZenSwipeSetup.exe](https://github.com/bit-mp3/ZenSwipe/releases/download/v1.0/ZenSwipeSetup.exe)
+**ZenSwipe 1.0 · Windows 11 x64** · [ZenSwipeSetup.exe](https://github.com/bit-mp3/ZenSwipe/releases/download/v1.0/ZenSwipeSetup.exe)
 
 ## Русский
 
@@ -28,3 +28,4 @@ To update, choose **Exit** in the tray and run the unsigned installer. Switching
 SHA-256 · ZenSwipeSetup.exe
 
     0b422e420395b4e9f8923520289abfffb8523e646ff8c1b53ece6f334f4a56d9
+
