@@ -4,7 +4,7 @@
 
 ### Hold a NumPad digit to launch an app. Tap to type as usual.
 
-**[↓ Download for Windows 11 x64](https://github.com/bit-mp3/ZenSwipe/raw/refs/heads/main/ZenSwipeSetup.exe)**　·　[Source (.zip)](https://github.com/bit-mp3/ZenSwipe/archive/refs/heads/main.zip)
+**[↓ Download for Windows 11 x64](https://github.com/bit-mp3/ZenSwipe/releases/latest/download/ZenSwipeSetup.exe)**　·　[Source (.zip)](https://github.com/bit-mp3/ZenSwipe/archive/refs/heads/main.zip)
 
 ![ZenSwipe NumPad](panel.en.png)
 
@@ -19,6 +19,8 @@ Use the language menu at the top right of the panel or installer. ZenSwipe remem
 **Swipe without NumberPad** · On the ASUS ASUF1415 touchpad, select an app with **Change**, tick the bottom checkbox and approve the administrator prompt. The touchpad restarts briefly. You can leave CALCULATOR unchanged in this mode. This disables the native calculator gesture for all users. Keep ZenSwipe running in the tray to recognize the same swipe locally. Turn the option off before uninstalling to restore the original gesture.
 
 **Standard ASUS swipe with NumberPad** · Click **Change** to choose an app. Choose **Close** or **Minimize** for the next swipe. Click **Settings**, assign ZenSwipe to **CALCULATOR**, and swipe from the top-left icon.
+
+**Restore ASUS mode** · Swipe to open Calculator and light up NumberPad again. Digit shortcuts are suspended. Select **Resume ZenSwipe** to use your saved bindings again. If Windows still sends CALCULATOR links to ZenSwipe, it forwards them to Calculator. Restore the Windows default before uninstalling.
 
 <details>
 <summary>Compatibility and limits</summary>
@@ -43,7 +45,7 @@ Build from source with **Build.cmd** and the .NET Framework 4.x compiler. The in
 SHA-256 · ZenSwipeSetup.exe
 
 ```
-2e0da23bba8fb4352ac4d085f21fd3727f6a8628103f9aaf57094333419ca808
+0b422e420395b4e9f8923520289abfffb8523e646ff8c1b53ece6f334f4a56d9
 ```
 
 </details>

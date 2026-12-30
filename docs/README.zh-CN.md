@@ -4,7 +4,7 @@
 
 ### 长按数字小键盘上的数字键启动应用，轻按仍可输入数字。
 
-**[↓ 下载 Windows 11 x64 安装程序](https://github.com/bit-mp3/ZenSwipe/raw/refs/heads/main/ZenSwipeSetup.exe)**　·　[源代码 (.zip)](https://github.com/bit-mp3/ZenSwipe/archive/refs/heads/main.zip)
+**[↓ 下载 Windows 11 x64 安装程序](https://github.com/bit-mp3/ZenSwipe/releases/latest/download/ZenSwipeSetup.exe)**　·　[源代码 (.zip)](https://github.com/bit-mp3/ZenSwipe/archive/refs/heads/main.zip)
 
 ![ZenSwipe NumPad](panel.zh-CN.png)
 
@@ -19,6 +19,8 @@
 **滑动时不启用数字小键盘** · 在华硕 ASUF1415 触控板上，点击 **更改** 选择应用，勾选底部选项并确认管理员权限请求。触控板将短暂重启，所有用户的原生计算器手势都会关闭。此模式无需更改 CALCULATOR 的默认应用。请让 ZenSwipe 在系统托盘中运行以识别滑动手势。卸载前取消勾选以恢复原有手势。
 
 **启用数字小键盘的华硕原生滑动手势** · 点击 **更改**选择应用。选择“关闭”或“最小化”作为再次滑动时的操作。点击 **设置**，将 **CALCULATOR** 链接的默认应用设为 ZenSwipe，然后从触控板左上角图标处滑动。
+
+**恢复华硕默认模式** · 滑动会再次打开计算器并点亮数字小键盘，长按快捷键将暂停。点击 **恢复 ZenSwipe** 即可重新启用已保存的绑定。如果 Windows 仍将 CALCULATOR 链接发送给 ZenSwipe，程序会将其转交给计算器。卸载前请在 Windows 设置中恢复默认应用。
 
 <details>
 <summary>兼容性与限制</summary>
@@ -43,7 +45,7 @@
 SHA-256 · ZenSwipeSetup.exe
 
 ```
-2e0da23bba8fb4352ac4d085f21fd3727f6a8628103f9aaf57094333419ca808
+0b422e420395b4e9f8923520289abfffb8523e646ff8c1b53ece6f334f4a56d9
 ```
 
 </details>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.IO;
@@ -82,25 +82,58 @@ partial class Pad {
         try{using(var proc=Process.Start(Path.Combine(Application.StartupPath,"ZenSwipe.exe"))){}}
         catch(Exception ex){tray.ShowBalloonTip(3000,"ZenSwipe",ex.Message,ToolTipIcon.Warning);}
     }
+    void SetMode(int next){
+        int current=NativeMode();
+        if(current<0)throw new IOException(L.T("Не удалось подключить тачпад."));
+        if(current!=next){
+            string cmd="$ErrorActionPreference='Stop'; Set-ItemProperty -LiteralPath 'HKLM:\\"+AsusKey+"' -Name COMMONFEATURE_00 -Value "+next+" -Type DWord; & ([IO.Path]::Combine([Environment]::SystemDirectory,'pnputil.exe')) /restart-device '"+DeviceId+"';exit $LASTEXITCODE";
+            var psi=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
+            "-NoProfile -NonInteractive -EncodedCommand "+Convert.ToBase64String(Encoding.Unicode.GetBytes(cmd))){UseShellExecute=true,Verb="runas",WindowStyle=ProcessWindowStyle.Hidden};
+
+            using(var p=Process.Start(psi)){
+                p.WaitForExit();
+                if(NativeMode()!=next)throw new IOException(L.T("Не удалось подключить тачпад."));
+                if(p.ExitCode!=0)MessageBox.Show(this,L.T("Перезагрузите Windows для применения настройки."));
+            }
+        }
+        if(!Listen(next==0))throw new IOException(L.T("Не удалось подключить тачпад."));
+        independent.Checked=custom;
+    }
+    static readonly string StockFile=Path.Combine(Application.StartupPath,"stock.txt");
+    bool stock=File.Exists(StockFile);
+    Tile restore;
+    void ChangeSwipe(bool toggleStock){
+        try{
+            int current=NativeMode();
+            if(toggleStock){
+                bool enabling=!stock;
+                if(enabling && MessageBox.Show(this,L.T("Вернуть свайп ASUS и отключить привязки? Настройки сохранятся. Тачпад может кратковременно отключиться у всех пользователей."),"ZenSwipe",MessageBoxButtons.OKCancel,MessageBoxIcon.Question)!=DialogResult.OK)return;
+                if(enabling){
+                    File.WriteAllText(StockFile,current.ToString());
+                    try{if(current>=0)SetMode(1);}
+                    catch{File.Delete(StockFile);throw;}
+                }else{
+                    string previous=File.ReadAllText(StockFile);
+                    if(previous=="0")SetMode(0);
+                    File.Delete(StockFile);
+                }
+                stock=enabling;
+                paused=false;
+            }else if(!stock && current>=0)SetMode(1-current);
+            if(stock)RefreshKeys();else Save();
+        }catch(System.ComponentModel.Win32Exception ex){
+            if(ex.NativeErrorCode!=1223)MessageBox.Show(this,ex.Message,"ZenSwipe");
+        }catch(Exception ex){MessageBox.Show(this,ex.Message,"ZenSwipe");}
+    }
     void InitSwipe(){
+        restore=Theme.Button(this,"",244,26,210,40,(s,e)=>ChangeSwipe(true));
         int mode=NativeMode();if(mode<0)return;
         ClientSize=new System.Drawing.Size(792,596);
         independent.SetBounds(34,540,744,32);independent.ForeColor=Theme.Sub;
         independent.Text=L.T("  Свайп без включения NumberPad (ASUS, для всех пользователей)");
         independent.AutoCheck=false;
-        independent.Checked=mode==0 && Listen(true);
-        independent.Click+=(s,e)=>{
-            int current=NativeMode();if(current<0)return;
-            int next=1-current;
-            string cmd="$ErrorActionPreference='Stop'; Set-ItemProperty -LiteralPath 'HKLM:\\"+AsusKey+"' -Name COMMONFEATURE_00 -Value "+next+" -Type DWord; & ([IO.Path]::Combine([Environment]::SystemDirectory,'pnputil.exe')) /restart-device '"+DeviceId+"';exit $LASTEXITCODE";
-            var psi=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
-            "-NoProfile -NonInteractive -EncodedCommand "+Convert.ToBase64String(Encoding.Unicode.GetBytes(cmd))){UseShellExecute=true,Verb="runas",WindowStyle=ProcessWindowStyle.Hidden};
-            try{
-                using(var p=Process.Start(psi)){p.WaitForExit();if(p.ExitCode!=0)MessageBox.Show(L.T("Перезагрузите Windows для применения настройки."));}
-            }catch(System.ComponentModel.Win32Exception ex){if(ex.NativeErrorCode!=1223)MessageBox.Show(ex.Message);}
-            if(!Listen(NativeMode()==0))MessageBox.Show(L.T("Не удалось подключить тачпад."));
-            independent.Checked=custom;Save();
-        };
+        independent.Checked=!stock && mode==0 && Listen(true);
+        independent.Click+=(s,e)=>{ChangeSwipe(false);};
         Controls.Add(independent);
     }
 }

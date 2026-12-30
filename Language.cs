@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using System.Globalization;
@@ -15,6 +15,11 @@ static class L {
         return ui=="ru"?0:ui=="zh"?2:1;
     }
     static readonly string[][] Lines={
+        new[]{"Вернуть режим ASUS","Restore ASUS mode","恢复华硕默认模式"},
+        new[]{"Вернуть ZenSwipe","Resume ZenSwipe","恢复 ZenSwipe"},
+        new[]{"Калькулятор","Calculator","计算器"},
+        new[]{"Штатный жест ASUS","Default ASUS gesture","华硕默认手势"},
+        new[]{"Вернуть свайп ASUS и отключить привязки? Настройки сохранятся. Тачпад может кратковременно отключиться у всех пользователей.","Restore the ASUS swipe and suspend shortcuts? Your settings will be saved. The touchpad may briefly disconnect for all users.","恢复华硕默认滑动手势并暂停快捷键？设置将保留。所有用户的触控板可能会短暂断开。"},
         new[]{"  Свайп без включения NumberPad (ASUS, для всех пользователей)","  Swipe without enabling NumberPad (ASUS, all users)","  滑动时不启用数字小键盘（华硕，所有用户）"},
         new[]{"Перезагрузите Windows для применения настройки.","Restart Windows to apply the change.","请重启 Windows 以应用设置。"},
         new[]{"Не удалось подключить тачпад.","Unable to connect to the touchpad.","无法连接触控板。"},

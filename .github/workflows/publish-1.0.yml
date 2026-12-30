@@ -1,0 +1,23 @@
+name: Publish ZenSwipe 1.0
+on:
+  push:
+    branches: [main]
+    paths: ['RELEASE-1.0.md']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'bit-mp3/ZenSwipe'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish the Windows installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for file in ZenSwipeSetup.exe RELEASE-1.0.md; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$file"
+          done
+          echo '0b422e420395b4e9f8923520289abfffb8523e646ff8c1b53ece6f334f4a56d9  ZenSwipeSetup.exe' | sha256sum -c -
+          gh release create v1.0 ZenSwipeSetup.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'ZenSwipe 1.0' --notes-file RELEASE-1.0.md
+

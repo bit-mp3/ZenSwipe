@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Diagnostics;
 using System.Drawing;
@@ -21,7 +21,7 @@ partial class Pad : Form {
     readonly ToolStripMenuItem pause = new ToolStripMenuItem(L.T("Пауза"));
     readonly CheckBox auto = new CheckBox();
     bool quitting, paused;
-    bool Any { get { return custom || targets.Any(x=>!String.IsNullOrEmpty(x)); } }
+    bool Any { get { return !stock && (custom || targets.Any(x=>!String.IsNullOrEmpty(x))); } }
 
     static bool Valid(string path) {
         return !String.IsNullOrEmpty(path) && Path.IsPathRooted(path) && !path.StartsWith(@"\\")
@@ -40,7 +40,7 @@ partial class Pad : Form {
             if(!String.IsNullOrEmpty(path)){
                 label=Path.GetFileNameWithoutExtension(path);
                 if(!Valid(path)) label+=L.T(" — файл не найден");
-                else if(paused) label+=L.T(" — пауза");
+                else if(paused || stock) label+=L.T(" — пауза");
                 else if(!(bound[i]=Bind(Handle,i))) label+=L.T(" — клавиша занята");
             }
             ((Tile)buttons[i]).SetApp(Valid(path)?path:null);
@@ -54,8 +54,9 @@ partial class Pad : Form {
     void Save(){
         try {
             File.WriteAllLines(FileName,targets);
+            if(stock){RefreshKeys();return;}
             using(var key=Registry.CurrentUser.CreateSubKey(Run)){
-                if(Any && auto.Checked) key.SetValue("ZenSwipePad","\""+Application.ExecutablePath+"\" /tray");
+                if(!stock && Any && auto.Checked) key.SetValue("ZenSwipePad","\""+Application.ExecutablePath+"\" /tray");
                 else key.DeleteValue("ZenSwipePad",false);
             }
         }catch(Exception ex){MessageBox.Show(ex.Message,"ZenSwipe");}
@@ -102,7 +103,7 @@ partial class Pad : Form {
         }
     }
     protected override void WndProc(ref Message m){
-        if(m.Msg==255)Receive(m.LParam);
+        if(m.Msg==255 && !stock)Receive(m.LParam);
         if(m.Msg==0x312){
             int i=m.WParam.ToInt32()-100;
             if(i>=0 && i<10 && bound[i] && ((m.LParam.ToInt64()>>16)&65535)==96+i){
@@ -119,7 +120,7 @@ partial class Pad : Form {
     void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();}
     readonly string[] status=new string[10];
     int selected=1;
-    Label title,appLabel,swipeLabel,digitNote;
+    Label title,appLabel,swipeLabel,swipeNote,digitNote;
     Tile pauseButton;
     void Display(){
         if(title==null)return;
@@ -130,9 +131,13 @@ partial class Pad : Form {
         title.Text="NumPad "+selected+L.T("   ·   удержание 0,6 с");
         appLabel.Text=String.IsNullOrEmpty(targets[selected])?L.T("Не назначено"):buttons[selected].Text;
         digitNote.Text=String.IsNullOrEmpty(status[selected])?L.T("Короткое нажатие вводит цифру"):status[selected];
+        foreach(Control item in Controls)if(item is Block)item.Enabled=!stock;
+        restore.Text=L.T(stock?"Вернуть ZenSwipe":"Вернуть режим ASUS");
+        pauseButton.Enabled=pause.Enabled=independent.Enabled=auto.Enabled=!stock;
+        swipeNote.Text=L.T(stock?"Штатный жест ASUS":"Повторный свайп скрывает окно");
         pauseButton.Text=paused?L.T("Возобновить"):L.T("Пауза");
         var file=Path.Combine(Application.StartupPath,"target.txt");
-        swipeLabel.Text=File.Exists(file)?Path.GetFileNameWithoutExtension(File.ReadLines(file).FirstOrDefault()??""):L.T("Не настроен");
+        swipeLabel.Text=stock?L.T("Калькулятор"):File.Exists(file)?Path.GetFileNameWithoutExtension(File.ReadLines(file).FirstOrDefault()??""):L.T("Не настроен");
     }
     class Block:Panel {
         public Block(){BackColor=Theme.Card;DoubleBuffered=true;}
@@ -158,20 +163,21 @@ partial class Pad : Form {
         Theme.Init(this,"ZenSwipe",792,556);
         var logo=new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom};
         logo.SetBounds(32,27,38,38);Controls.Add(logo);
-        Theme.Label(this,"ZenSwipe",78,23,244,44,17,true);
+        Theme.Label(this,"ZenSwipe",78,23,160,44,17,true);
         pauseButton=Theme.Button(this,L.T("Пауза"),626,26,134,40,(s,e)=>pause.PerformClick());
         int[] order={7,8,9,4,5,6,1,2,3,0};
         for(int j=0;j<10;j++){
             int i=order[j];
             var b=Theme.Button(this,"",32+j%3*124,92+j/3*100,i==0?360:112,88,(s,e)=>{selected=i;Display();});
             b.Digit=i.ToString();buttons[i]=b;
-            b.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Delete){targets[i]="";Save();}};
+            b.KeyDown+=(s,e)=>{if(!stock && e.KeyCode==Keys.Delete){targets[i]="";Save();}};
         }
         var digit=Card(92,"",L.T("Короткое нажатие вводит цифру"),out appLabel);
         title=(Label)digit.Controls[0];digitNote=(Label)digit.Controls[2];
         Theme.Button(digit,L.T("Выбрать"),20,126,146,42,(s,e)=>Pick(selected)).Active=true;
         Theme.Button(digit,L.T("Сбросить"),178,126,146,42,(s,e)=>{targets[selected]="";Save();});
         var swipe=Card(292,L.T("Свайп из верхнего левого угла"),L.T("Повторный свайп скрывает окно"),out swipeLabel);
+        swipeNote=(Label)swipe.Controls[2];
         Theme.Button(swipe,L.T("Изменить"),20,126,146,42,(s,e)=>{
             var proc=Process.Start(Path.Combine(Application.StartupPath,"ZenSwipe.exe"),"/configure");
             proc.SynchronizingObject=this;proc.Exited+=(a,b)=>Display();proc.EnableRaisingEvents=true;
@@ -194,7 +200,7 @@ partial class Pad : Form {
             Array.Copy(lines,targets,Math.Min(10,lines.Length));
         }
         InitSwipe();
-        using(var key=Registry.CurrentUser.OpenSubKey(Run)) auto.Checked=!Any || (key!=null && key.GetValue("ZenSwipePad")!=null);
+        using(var key=Registry.CurrentUser.OpenSubKey(Run)) auto.Checked=(!stock && !Any) || (key!=null && key.GetValue("ZenSwipePad")!=null);
         auto.CheckedChanged+=(s,e)=>Save(); Controls.Add(auto);
         tray.Icon=Icon;
         tray.DoubleClick+=(s,e)=>Reveal();

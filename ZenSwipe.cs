@@ -39,6 +39,10 @@ class ZenSwipe {
     }
 
     static void Toggle() {
+        if(File.Exists(Path.Combine(Application.StartupPath,"stock.txt"))){
+            Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"), @"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"){UseShellExecute=false});
+            return;
+        }
         var lines = File.ReadAllLines(Config);
         if (lines.Length != 2 || !Valid(lines[0])) throw new Exception(L.T("Выберите приложение для свайпа в ZenSwipe."));
         string exe = lines[0];
